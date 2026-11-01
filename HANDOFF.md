@@ -72,6 +72,10 @@ Panelde yapılması gereken: Authentication > Providers > Email > **Confirm emai
 - Next.js 16 kullanılıyor. Bilinen API'ler değişmiş olabilir, emin olmadığında `node_modules/next/dist/docs/` içine bak.
 - `npm run lint` ve `npx tsc --noEmit` temiz olmalı.
 
+## Lonca ağı (2026-11-01)
+
+Sistem tek takımlık panodan profil, ilan, başvuru ve portfolyo içeren bir ağa dönüştü. Ayrıntı: [docs/SOSYAL-AG.md](docs/SOSYAL-AG.md). Veritabanı değişikliği `supabase/migrations/006_social_network.sql`. Mevcut kullanıcılar profile, mevcut lonca yeni yapıya taşınır (ilk kayıt olan kurucu, diğeri yönetici olur).
+
 ## İnceleme notları (2026-11-01)
 
 Düzeltilenler:
