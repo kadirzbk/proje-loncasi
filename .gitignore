@@ -40,3 +40,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# ortam degiskenleri
+.env
+.env*.local
+
+# prisma client (npx prisma generate ile uretilir)
+/src/generated/prisma
