@@ -1,38 +1,103 @@
 # Proje Loncası
 
-Kod ve tasarım görevlerini bir kale savunması oyununa çeviren takım platformu.
-DOT407 Oyunlaştırma Uygulamaları + DOT403 Web Programlama ortak projesi.
+Kod, tasarım ve dokümantasyon görevlerini bir kale savunması oyununa dönüştüren oyunlaştırılmış takım platformu.  
+**DOT407 Oyunlaştırma Uygulamaları** ve **DOT403 Web Programlama** derslerinin ortak final projesidir.
 
-Devralan kişi için önce [HANDOFF.md](HANDOFF.md) dosyasına bak.
+> Ekip içi geliştirme notları için [HANDOFF.md](HANDOFF.md) dosyasına bakabilirsiniz.
 
-## Çalıştırma
+## Projenin amacı ve hedef kullanıcısı
+
+### Projenin amacı
+
+Proje Loncası, yazılım ve tasarım geliştirme süreçlerindeki klasik görev takibini (Kanban panosu), akran incelemesini (peer review) ve odak oturumlarını (Pomodoro) bir **lonca ve kale savunması** kurgusu içinde birleştirir.
+
+Takım üyeleri görev kartlarını kendi başlarına kapatamaz; bir kartın tamamlanabilmesi için teslimat bağlantısı eklenmesi ve kart sahibi dışındaki bir takım arkadaşının onayı gerekir. Tamamlanan her görev, inceleme ve odak oturumu üyeye **XP**, **seviye**, **seri (streak)** ve **rozet** kazandırırken aynı zamanda loncanın kalesine kaynak (taş, odun, harç) ekler. Bu yapı, tek taraflı puan kasmayı önleyerek ekip içi iş birliğini, kod/tasarım inceleme kültürünü ve düzenli çalışma alışkanlığını teşvik etmeyi amaçlar.
+
+### Hedef kullanıcı
+
+- **Öğrenci proje ekipleri ve kulüpler:** Dönem projelerini birlikte yürüten yazılım ve tasarım öğrencileri.
+- **Çok disiplinli küçük geliştirme takımları:** Tasarım (*Mimar*), backend (*Demirci*), frontend (*Muhafız*) ve test/dokümantasyon (*Gözcü*) rollerinde çalışan bağımsız ekipler.
+- **Takım yöneticileri (`ADMIN`):** Süreli görevler (meydan okumalar) ve rozet koşulları tanımlayarak takımın motivasyonunu yönlendirmek isteyen liderler.
+
+## Kurulum ve yerelde çalıştırma
+
+### Gereksinimler
+
+- [Node.js](https://nodejs.org/) (v20 veya üzeri) ve `npm`
+- [Git](https://git-scm.com/)
+
+### Adım adım kurulum
+
+1. **Depoyu klonlayın ve proje klasörüne girin:**
+
+   ```bash
+   git clone https://github.com/kadirzbk/proje-loncasi.git
+   cd proje-loncasi
+   ```
+
+2. **Bağımlılıkları kurun** (`postinstall` betiği Prisma istemcisini de otomatik olarak üretir):
+
+   ```bash
+   npm install
+   ```
+
+3. **Yerel PostgreSQL veritabanını başlatın** (ayrı bir terminalde çalıştırın ve açık bırakın):
+
+   ```bash
+   npx prisma dev --name lonca
+   ```
+
+4. **Ortam değişkenlerini ayarlayın:**  
+   Proje kök klasöründe `.env` dosyasını oluşturun ve `DATABASE_URL` bağlantı adresini ekleyin.
+
+   ```env
+   DATABASE_URL="postgres://..."
+   ```
+
+5. **Veritabanı şemasını uygulayın ve örnek verileri yükleyin:**
+
+   ```bash
+   npx prisma migrate deploy
+   npx prisma db seed
+   ```
+
+6. **Geliştirme sunucusunu başlatın:**
+
+   ```bash
+   npm run dev
+   ```
+
+   Uygulama varsayılan olarak [http://localhost:3000](http://localhost:3000) adresinde çalışır.
+
+### Demo hesaplar
+
+`npx prisma db seed` komutu aşağıdaki örnek hesapları oluşturur (tümü için şifre: **`lonca1234`**):
+
+| Rol | E-posta |
+| --- | --- |
+| Oyuncu (Mimar) | `ada@lonca.dev` |
+| Oyuncu (Demirci) | `baran@lonca.dev` |
+| Oyuncu (Muhafız) | `cem@lonca.dev` |
+| Oyuncu (Gözcü) | `deniz@lonca.dev` |
+| Oyuncu (Muhafız) | `ece@lonca.dev` |
+| Yönetici | `yonetici@lonca.dev` |
+
+### Yararlı komutlar
 
 ```bash
-npm install
-npm run dev     # http://localhost:3000
+npm run db:studio   # Veritabanı tablolarını tarayıcıda görüntüle (Prisma Studio)
+npm run lint        # ESLint kontrolü
+npm run build       # Üretim derlemesi
 ```
 
-## Şu anki durum
+## ER diyagramı
 
-- Next.js (App Router) + TypeScript + Tailwind.
-- **Demo modu:** `.env.local` yoksa oyun durumu tarayıcıda (localStorage) tutulur, örnek veriyle açılır.
-- **Supabase modu:** `.env.example` içindeki iki değeri `.env.local` olarak kaydedersen e-posta ile giriş, lonca kurma/davet koduyla katılma, görevler, tasarım versiyonları (Storage) ve pinler Supabase'e yazılır. Pano 12 saniyede bir yenilenir.
-- Şema ve güvenlik kuralları `supabase/migrations` içinde; `proje-loncasi` Supabase projesine uygulandı.
-- Supabase panelinde Authentication > Providers > Email bölümünde **Confirm email** kapatılırsa kayıt olan hemen girebilir (sınıf testi için kolaylık).
+> Bu bölüm doldurulacaktır. Güncel veritabanı şeması `prisma/schema.prisma` dosyasında, ER diyagramı taslağı ise [docs/ER.md](docs/ER.md) içinde yer almaktadır.
 
-## Dosya haritası
+## Oyunlaştırma kuralları
 
-| Yol | Ne yapar |
-| --- | --- |
-| `src/lib/engine.ts` | Oyunlaştırma kuralları: ödül, Plan Bonusu, Done şartı, kale seviyesi, kuşatma |
-| `src/lib/actions.ts` | Durumu değiştiren saf fonksiyonlar |
-| `src/app/pano` | Kanban + onay şartlı Done |
-| `src/components/DesignStudio.tsx` | Önce/sonra slider, saydam çakıştırma, pin yorumu |
-| `src/app/odak` | Pomodoro ve sekme takibi |
-| `src/app/kale` | Kale, kasa, haftalık kuşatma |
+> Bu bölüm doldurulacaktır. Puan (XP), seviye, seri (streak), kale kaynakları ve rozet kurallarının tanımları `src/lib/rules.ts` dosyasındadır.
 
-## Sıradaki işler
+## Ekran görüntüleri
 
-1. Supabase bağlantısının canlı testi (kod yazıldı, sunucu tarafı kuralları SQL ile doğrulandı).
-2. Gerçek GitHub webhook'u (`/api/webhooks/github`).
-3. Sezon sonu portföy ve sertifika sayfası.
+> Uygulama ekran görüntüleri 15. haftada buraya eklenecektir.
