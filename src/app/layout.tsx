@@ -26,12 +26,18 @@ export const metadata: Metadata = {
     "Kod ve tasarım görevlerini bir kale savunması oyununa çeviren takım platformu.",
 };
 
+const THEME_INIT = `try{var t=localStorage.getItem("lonca-tema");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;}}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
+      suppressHydrationWarning
       className={`${chakra.variable} ${plex.variable} ${plexMono.variable} h-full`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+      </head>
       <body className="min-h-full">
         {children}
       </body>

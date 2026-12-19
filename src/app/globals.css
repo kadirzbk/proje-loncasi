@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
-@theme inline {
+@custom-variant dark (&:where(:not([data-theme="light"]), :not([data-theme="light"]) *));
+
+@theme {
   --color-ink: #0d1217;
   --color-ink-2: #131b22;
   --color-ink-3: #1b2630;
@@ -13,7 +15,9 @@
   --color-moss: #3ddc97;
   --color-ice: #4fb3ff;
   --color-blood: #e0334a;
+}
 
+@theme inline {
   --font-display: var(--font-chakra), system-ui, sans-serif;
   --font-sans: var(--font-plex), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
@@ -21,6 +25,28 @@
 
 :root {
   color-scheme: dark;
+  --color-brass-hover: #ff8a47;
+  --color-on-brass: #0d1217;
+  --color-danger-bg: #2a1218;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-ink: #f3f5f7;
+  --color-ink-2: #ffffff;
+  --color-ink-3: #e7ecf0;
+  --color-line: #c7d2dc;
+  --color-paper: #111820;
+  --color-paper-dim: #445565;
+  --color-paper-faint: #607282;
+  --color-brass: #d94e07;
+  --color-brass-hover: #bd4204;
+  --color-ember: #c92a2a;
+  --color-moss: #0f8a58;
+  --color-ice: #1468b8;
+  --color-blood: #b81d33;
+  --color-on-brass: #ffffff;
+  --color-danger-bg: #fdecef;
 }
 
 html {
@@ -54,7 +80,7 @@ body::before {
 
 ::selection {
   background: var(--color-brass);
-  color: var(--color-ink);
+  color: var(--color-on-brass);
 }
 
 .display {
@@ -131,12 +157,12 @@ select:focus-visible {
 .btn-solid {
   background: var(--color-brass);
   border-color: var(--color-brass);
-  color: var(--color-ink);
+  color: var(--color-on-brass);
 }
 .btn-solid:hover {
-  background: #ff8a47;
-  border-color: #ff8a47;
-  color: var(--color-ink);
+  background: var(--color-brass-hover);
+  border-color: var(--color-brass-hover);
+  color: var(--color-on-brass);
 }
 .btn[disabled] {
   opacity: 0.4;
@@ -152,9 +178,13 @@ select:focus-visible {
   border-radius: 2px;
   padding: 9px 12px;
   font-size: 14px;
+  transition: border-color 0.15s, background 0.15s;
 }
 .field:focus {
   border-color: var(--color-brass);
+}
+.field[aria-invalid="true"] {
+  border-color: var(--color-ember);
 }
 .field::placeholder {
   color: var(--color-paper-faint);

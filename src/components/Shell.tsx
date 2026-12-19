@@ -7,6 +7,7 @@ import { useGame, useSocial } from "@/lib/store";
 import { ROLE_INFO } from "@/lib/engine";
 import { switchUser } from "@/lib/actions";
 import { AuthGate } from "./AuthGate";
+import { ThemeToggle } from "./ThemeToggle";
 
 const GUILD_NAV = [
   { href: "/", label: "Karargah" },
@@ -43,58 +44,61 @@ export function Shell({ children }: { children: ReactNode }) {
           <Link href={hasGuild ? "/" : "/kesfet"} className="logo leading-none text-paper">
             PROJE<b className="text-brass">/</b>LONCASI
           </Link>
-          {!gated && (
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              {memberships.length > 0 && (
-                <>
-                  <label className="sr-only" htmlFor="guild">Lonca</label>
-                  <select
-                    id="guild"
-                    className="field !w-auto max-w-[200px] !py-1.5 text-[13px]"
-                    value={activeGuildId ?? ""}
-                    onChange={async (e) => {
-                      if (e.target.value === "__new") {
-                        router.push("/yeni-lonca");
-                        return;
-                      }
-                      await switchGuild(e.target.value);
-                      router.push("/");
-                    }}
-                  >
-                    {memberships.map((m) => (
-                      <option key={m.guildId} value={m.guildId}>{m.name}</option>
-                    ))}
-                    {mode === "remote" && <option value="__new">+ Yeni lonca kur</option>}
-                  </select>
-                </>
-              )}
-              {mode === "local" && (
-                <>
-                  <label className="eyebrow" htmlFor="who">Oynayan</label>
-                  <select
-                    id="who"
-                    className="field !w-auto !py-1.5 text-[13px]"
-                    value={state.currentUserId}
-                    onChange={(e) => run((s) => switchUser(s, e.target.value))}
-                  >
-                    {state.members.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.name} · {ROLE_INFO[m.role].name}
-                      </option>
-                    ))}
-                  </select>
-                </>
-              )}
-              {profile && (
-                <Link href={`/u/${profile.handle}`} className="btn !py-1.5 text-[12px]" title={email ?? undefined}>
-                  @{profile.handle}
-                </Link>
-              )}
-              {mode === "remote" && (
-                <button className="btn !py-1.5 text-[12px]" onClick={signOut}>Çıkış</button>
-              )}
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            {!gated && (
+              <>
+                {memberships.length > 0 && (
+                  <>
+                    <label className="sr-only" htmlFor="guild">Lonca</label>
+                    <select
+                      id="guild"
+                      className="field !w-auto max-w-[200px] !py-1.5 text-[13px]"
+                      value={activeGuildId ?? ""}
+                      onChange={async (e) => {
+                        if (e.target.value === "__new") {
+                          router.push("/yeni-lonca");
+                          return;
+                        }
+                        await switchGuild(e.target.value);
+                        router.push("/");
+                      }}
+                    >
+                      {memberships.map((m) => (
+                        <option key={m.guildId} value={m.guildId}>{m.name}</option>
+                      ))}
+                      {mode === "remote" && <option value="__new">+ Yeni lonca kur</option>}
+                    </select>
+                  </>
+                )}
+                {mode === "local" && (
+                  <>
+                    <label className="eyebrow" htmlFor="who">Oynayan</label>
+                    <select
+                      id="who"
+                      className="field !w-auto !py-1.5 text-[13px]"
+                      value={state.currentUserId}
+                      onChange={(e) => run((s) => switchUser(s, e.target.value))}
+                    >
+                      {state.members.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.name} · {ROLE_INFO[m.role].name}
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                )}
+                {profile && (
+                  <Link href={`/u/${profile.handle}`} className="btn !py-1.5 text-[12px]" title={email ?? undefined}>
+                    @{profile.handle}
+                  </Link>
+                )}
+                {mode === "remote" && (
+                  <button className="btn !py-1.5 text-[12px]" onClick={signOut}>Çıkış</button>
+                )}
+              </>
+            )}
+            <ThemeToggle />
+          </div>
         </div>
         <nav hidden={gated} className="mt-4 flex gap-6 overflow-x-auto" aria-label="Ana gezinme">
           {hasGuild && GUILD_NAV.map((n) => tab(n.href, n.label))}
@@ -135,7 +139,7 @@ export function Shell({ children }: { children: ReactNode }) {
             key={toast.id}
             className={`rise pointer-events-auto max-w-xl border px-4 py-3 text-[14px] ${
               toast.tone === "bad"
-                ? "border-blood bg-[#2a1218] text-paper"
+                ? "border-blood bg-[var(--color-danger-bg)] text-paper"
                 : toast.tone === "good"
                   ? "border-brass bg-ink-3 text-paper"
                   : "border-line bg-ink-3 text-paper"
