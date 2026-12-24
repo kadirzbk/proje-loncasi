@@ -7,7 +7,7 @@ import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import type { ActionType, GuildClass, QuestStatus, QuestType } from "../src/generated/prisma/enums";
-import { DEFAULT_BADGES, castleResources, focusXp, questReward, XP_REVIEW } from "../src/lib/rules";
+import { DEFAULT_BADGES, focusXp, questReward, STONE_PER_POINT, XP_REVIEW } from "../src/lib/rules";
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -68,7 +68,7 @@ async function main() {
       ownerId: users.ada.id,
       members: {
         create: [
-          { userId: users.ada.id, rank: "OWNER" },
+          { userId: users.ada.id },
           { userId: users.baran.id },
           { userId: users.cem.id },
           { userId: users.deniz.id },
@@ -84,7 +84,7 @@ async function main() {
       ownerId: users.ece.id,
       members: {
         create: [
-          { userId: users.ece.id, rank: "OWNER" },
+          { userId: users.ece.id },
           { userId: users.cem.id },
         ],
       },
@@ -134,14 +134,8 @@ async function main() {
 
   for (const q of quests) {
     const when = q.doneDaysAgo !== undefined ? daysAgo(q.doneDaysAgo) : undefined;
-    const reward =
-      q.status === "DONE"
-        ? questReward({
-            points: q.points,
-            approvedByScout: q.reviewer ? users[q.reviewer].guildClass === "SCOUT" : false,
-            focusMinutes: q.focus ?? 0,
-          })
-        : null;
+    const approvedByScout = q.reviewer !== undefined && users[q.reviewer].guildClass === "SCOUT";
+    const rewardXp = q.status === "DONE" ? questReward(q.points, approvedByScout, q.focus ?? 0) : null;
 
     const created = await prisma.quest.create({
       data: {
@@ -153,7 +147,7 @@ async function main() {
         assigneeId: q.assignee ? users[q.assignee].id : null,
         creatorId: users.ada.id,
         deliveryUrl: q.status === "DONE" || q.status === "IN_REVIEW" ? "https://github.com/ornek/pr/1" : null,
-        rewardXp: reward?.xp ?? null,
+        rewardXp,
         completedAt: when,
         createdAt: daysAgo((q.doneDaysAgo ?? 0) + 3),
       },
@@ -166,17 +160,16 @@ async function main() {
       await addXp(q.assignee, "FOCUS_SESSION", focusXp(q.focus), `${q.focus} dk odak`, when ?? daysAgo(1));
     }
 
-    if (q.status === "DONE" && q.assignee && q.reviewer && reward && when) {
+    if (q.status === "DONE" && q.assignee && q.reviewer && rewardXp && when) {
       await prisma.review.create({
         data: { questId: created.id, reviewerId: users[q.reviewer].id, status: "APPROVED", comment: "Temiz iş.", createdAt: when },
       });
       await addXp(q.reviewer, "REVIEW_GIVEN", XP_REVIEW, `"${q.title}" incelendi`, when, created.id);
-      await addXp(q.assignee, "QUEST_DONE", reward.xp, reward.notes.join(", "), when, created.id);
+      await addXp(q.assignee, "QUEST_DONE", rewardXp, `"${q.title}" bitti`, when, created.id);
 
-      const r = castleResources(q.type, q.points);
       await prisma.guild.update({
         where: { id: q.guildId },
-        data: { stone: { increment: r.stone }, wood: { increment: r.wood }, mortar: { increment: r.mortar } },
+        data: { stone: { increment: q.points * STONE_PER_POINT } },
       });
     }
   }

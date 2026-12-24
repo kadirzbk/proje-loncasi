@@ -26,11 +26,6 @@ enum GuildClass {
   SCOUT // Gözcü: test ve doküman
 }
 
-enum Rank {
-  OWNER
-  MEMBER
-}
-
 enum QuestType {
   CODE
   DESIGN
@@ -78,7 +73,6 @@ model User {
   passwordHash  String
   role          Role       @default(PLAYER)
   guildClass    GuildClass @default(RANGER)
-  bio           String     @default("")
   /// Toplam XP. XpLog toplamıyla aynı tutulur, sıralama hızlı olsun diye burada da var.
   xp            Int        @default(0)
   currentStreak Int        @default(0)
@@ -104,12 +98,8 @@ model Guild {
   slug      String   @unique
   name      String
   tagline   String   @default("")
-  /// Kalenin kaynakları: biten kartlar buraya taş, odun ve harç ekler
+  /// Kalenin taşı: biten her kart taş ekler, taş biriktikçe kale seviye atlar
   stone     Int      @default(0)
-  wood      Int      @default(0)
-  mortar    Int      @default(0)
-  hp        Int      @default(100)
-  maxHp     Int      @default(100)
   ownerId   String
   createdAt DateTime @default(now())
 
@@ -122,7 +112,6 @@ model Membership {
   id       String   @id @default(cuid())
   userId   String
   guildId  String
-  rank     Rank     @default(MEMBER)
   joinedAt DateTime @default(now())
 
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -135,7 +124,6 @@ model Quest {
   id          String      @id @default(cuid())
   guildId     String
   title       String
-  description String      @default("")
   type        QuestType   @default(CODE)
   status      QuestStatus @default(BACKLOG)
   /// Zorluk puanı: 1, 2, 3, 5 ya da 8

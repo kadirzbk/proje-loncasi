@@ -41,16 +41,12 @@ erDiagram
         string slug UK
         string name
         int stone
-        int wood
-        int mortar
-        int hp
         string ownerId FK
     }
     Membership {
         string id PK
         string userId FK
         string guildId FK
-        Rank rank
     }
     Quest {
         string id PK

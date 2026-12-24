@@ -1,7 +1,7 @@
 // Oyunlaştırma kuralları: hangi eylem kaç puan, seviye eşikleri, varsayılan rozetler.
 // Bu dosya hem sunucu kodunda hem seed betiğinde kullanılır. README'deki tablo buradaki sayılarla aynıdır.
 
-import type { BadgeRule, GuildClass, QuestType } from "@/generated/prisma/enums";
+import type { BadgeRule, GuildClass } from "@/generated/prisma/enums";
 
 /* ---------------- Puan (XP) ---------------- */
 
@@ -13,6 +13,8 @@ export const XP_REVIEW = 10;
 export const FOCUS_MINUTES_PER_XP = 5;
 /** Tek seferde kaydedilebilecek en uzun odak süresi */
 export const FOCUS_MAX_MINUTES = 60;
+/** 24 saatte kaydedilebilecek en fazla odak süresi (puan kasmayı önlemek için) */
+export const FOCUS_DAILY_LIMIT = 240;
 
 /** Seri ödülleri: seri bu güne ulaştığı gün bir kez verilir */
 export const STREAK_BONUSES: { days: number; xp: number }[] = [
@@ -22,36 +24,14 @@ export const STREAK_BONUSES: { days: number; xp: number }[] = [
   { days: 30, xp: 250 },
 ];
 
-export const ALLOWED_POINTS = [1, 2, 3, 5, 8] as const;
-
-export interface QuestRewardInput {
-  points: number;
-  /** Kartı onaylayanlardan biri Gözcü mü? */
-  approvedByScout: boolean;
-  /** Bu kart için kaydedilen toplam odak dakikası */
-  focusMinutes: number;
-}
-
-export interface QuestReward {
-  xp: number;
-  notes: string[];
-}
+/** Kartın zorluğu: 1 çok kolay, 8 çok zor */
+export const ALLOWED_POINTS = [1, 2, 3, 5, 8];
 
 /** Kart bitince sahibine verilecek XP. Yalnızca sunucuda çağrılır. */
-export function questReward(input: QuestRewardInput): QuestReward {
-  const notes: string[] = [`${input.points} puan x ${XP_PER_POINT} XP`];
-  let mult = 1;
-  if (input.approvedByScout) {
-    mult += 0.15;
-    notes.push("Gözcü onayı +%15");
-  }
-  // Her 25 dakika odak +%5, en fazla +%20
-  const focusBonus = Math.min(Math.floor(input.focusMinutes / 25), 4) * 0.05;
-  if (focusBonus > 0) {
-    mult += focusBonus;
-    notes.push(`Odak bonusu +%${Math.round(focusBonus * 100)}`);
-  }
-  return { xp: Math.round(input.points * XP_PER_POINT * mult), notes };
+export function questReward(points: number, approvedByScout: boolean, focusMinutes: number): number {
+  const scoutBonus = approvedByScout ? 15 : 0; // Gözcü onaylarsa +%15
+  const focusBonus = Math.min(Math.floor(focusMinutes / 25) * 5, 20); // her 25 dakika odak +%5, en fazla +%20
+  return Math.round((points * XP_PER_POINT * (100 + scoutBonus + focusBonus)) / 100);
 }
 
 export function focusXp(minutes: number): number {
@@ -67,62 +47,40 @@ export const LEVELS = [
   { level: 4, name: "Şövalye", minXp: 500 },
   { level: 5, name: "Komutan", minXp: 900 },
   { level: 6, name: "Lonca Lordu", minXp: 1500 },
-] as const;
+];
 
-export interface LevelInfo {
-  level: number;
-  name: string;
-  minXp: number;
-  /** Sonraki seviyenin eşiği, son seviyedeyse null */
-  nextXp: number | null;
-  /** Sonraki seviyeye kalan XP */
-  remaining: number;
-  /** 0 ile 1 arası ilerleme */
-  progress: number;
-}
-
-export function levelFor(xp: number): LevelInfo {
-  let i = 0;
-  while (i + 1 < LEVELS.length && xp >= LEVELS[i + 1].minXp) i++;
-  const cur = LEVELS[i];
-  const next = LEVELS[i + 1] ?? null;
-  if (!next) {
-    return { ...cur, nextXp: null, remaining: 0, progress: 1 };
-  }
+/** Toplam XP'ye göre seviye, sonraki seviyeye kalan XP ve ilerleme yüzdesi */
+export function levelFor(xp: number) {
+  const reached = LEVELS.filter((l) => xp >= l.minXp);
+  const current = reached[reached.length - 1];
+  const next = LEVELS[reached.length];
+  if (!next) return { ...current, remaining: 0, percent: 100 }; // son seviye
   return {
-    ...cur,
-    nextXp: next.minXp,
+    ...current,
     remaining: next.minXp - xp,
-    progress: (xp - cur.minXp) / (next.minXp - cur.minXp),
+    percent: Math.round(((xp - current.minXp) / (next.minXp - current.minXp)) * 100),
   };
 }
 
 /* ---------------- Kale (lonca) ---------------- */
 
-/** Biten kartın loncanın kalesine eklediği kaynak */
-export function castleResources(type: QuestType, points: number) {
-  if (type === "CODE") return { stone: points * 3, wood: points * 2, mortar: 0 };
-  if (type === "DESIGN") return { stone: points, wood: points, mortar: points * 3 };
-  return { stone: points, wood: points * 2, mortar: points };
-}
+/** Biten kart, puanı başına loncanın kalesine 5 taş ekler */
+export const STONE_PER_POINT = 5;
 
 export const CASTLE_LEVELS = [
-  { level: 1, name: "Çadır Kampı", need: 0 },
-  { level: 2, name: "Ahşap Karakol", need: 60 },
-  { level: 3, name: "Taş Hisar", need: 160 },
-  { level: 4, name: "Büyülü Kale", need: 320 },
-] as const;
+  { level: 1, name: "Çadır Kampı", minStone: 0 },
+  { level: 2, name: "Ahşap Karakol", minStone: 60 },
+  { level: 3, name: "Taş Hisar", minStone: 160 },
+  { level: 4, name: "Büyülü Kale", minStone: 320 },
+];
+
+export function castleFor(stone: number) {
+  const reached = CASTLE_LEVELS.filter((c) => stone >= c.minStone);
+  const next = CASTLE_LEVELS[reached.length] ?? null;
+  return { ...reached[reached.length - 1], nextStone: next ? next.minStone : null };
+}
 
 /* ---------------- Rozetler ---------------- */
-
-export const BADGE_RULE_LABEL: Record<BadgeRule, string> = {
-  QUESTS_DONE: "Bitirilen kart sayısı",
-  REVIEWS_GIVEN: "Verilen inceleme sayısı",
-  FOCUS_MINUTES: "Toplam odak dakikası",
-  STREAK_DAYS: "Üst üste aktif gün",
-  TOTAL_XP: "Toplam XP",
-  CHALLENGES_DONE: "Tamamlanan görev sayısı",
-};
 
 /** Seed betiğinin eklediği rozetler. Yönetici panelinden yenileri eklenebilir. */
 export const DEFAULT_BADGES: {
