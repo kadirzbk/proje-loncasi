@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/session";
 import { getGuildBoard } from "@/lib/queries";
 import { createQuestAction, joinGuildAction } from "@/lib/actions/quests";
 import { ActionForm } from "@/components/ActionForm";
+import { ProgressBar } from "@/components/ProgressBar";
 import { QuestCard } from "@/components/QuestCard";
 import { ALLOWED_POINTS, castleFor, CLASS_LABEL } from "@/lib/rules";
 
@@ -41,34 +42,55 @@ export default async function LoncaPage({ params }: { params: Promise<{ slug: st
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">
-            {castle.name} · {guild.stone} taş
-            {castle.nextStone && ` · sonraki seviye ${castle.nextStone} taşta`}
-          </p>
-          <h1 className="display mt-1 text-4xl">{guild.name}</h1>
+          <h1 className="display text-4xl">{guild.name}</h1>
           <p className="text-paper-dim">{guild.tagline}</p>
         </div>
         <Link href="/loncalar" className="btn">Tüm loncalar</Link>
       </header>
 
+      <section aria-label="Kale" className="space-y-3 border border-line bg-ink-2 p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="display text-xl">Kale seviyesi {castle.level} · {castle.name}</h2>
+          <p className="num text-brass">
+            {castle.nextStone ? `${guild.stone} / ${castle.nextStone} taş` : `${guild.stone} taş`}
+          </p>
+        </div>
+        {/* Son seviyede nextStone null olur, çubuk dolu görünür */}
+        <ProgressBar value={guild.stone} max={castle.nextStone ?? guild.stone} label="Kale ilerlemesi" />
+        <p className="text-[14px] text-paper-dim">
+          {castle.nextStone
+            ? `Sonraki seviyeye ${castle.nextStone - guild.stone} taş kaldı. Biten her kart kaleye taş ekler.`
+            : "Kale en yüksek seviyede."}
+        </p>
+      </section>
+
       <section aria-label="Yeni kart" className="border border-line bg-ink-2 p-4">
-        <ActionForm action={createQuestAction} className="flex flex-wrap items-end gap-3">
+        <ActionForm action={createQuestAction}>
           <input type="hidden" name="guildId" value={guild.id} />
-          <label className="min-w-48 flex-1 space-y-1">
-            <span className="eyebrow">Yeni kart</span>
-            <input name="title" className="field w-full" placeholder="Ne yapılacak?" />
-          </label>
-          <select name="type" className="field" aria-label="Tür" defaultValue="CODE">
-            <option value="CODE">Kod</option>
-            <option value="DESIGN">Tasarım</option>
-            <option value="DOCS">Doküman</option>
-          </select>
-          <select name="points" className="field" aria-label="Puan" defaultValue="2">
-            {ALLOWED_POINTS.map((p) => (
-              <option key={p} value={p}>{p} puan</option>
-            ))}
-          </select>
-          <button className="btn btn-solid">Ekle</button>
+          {/* Telefonda iki sütun, bilgisayarda tek satır */}
+          <div className="grid grid-cols-2 items-end gap-3 md:grid-cols-[1fr_9rem_8rem_auto]">
+            <label className="col-span-2 space-y-1 md:col-span-1">
+              <span className="eyebrow">Yeni kart</span>
+              <input name="title" className="field" placeholder="Ne yapılacak?" />
+            </label>
+            <label className="space-y-1">
+              <span className="eyebrow">Tür</span>
+              <select name="type" className="field" defaultValue="CODE">
+                <option value="CODE">Kod</option>
+                <option value="DESIGN">Tasarım</option>
+                <option value="DOCS">Doküman</option>
+              </select>
+            </label>
+            <label className="space-y-1">
+              <span className="eyebrow">Puan</span>
+              <select name="points" className="field" defaultValue="2">
+                {ALLOWED_POINTS.map((p) => (
+                  <option key={p} value={p}>{p} puan</option>
+                ))}
+              </select>
+            </label>
+            <button className="btn btn-solid col-span-2 md:col-span-1">Ekle</button>
+          </div>
         </ActionForm>
       </section>
 
