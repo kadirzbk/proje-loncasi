@@ -3,15 +3,13 @@
 Kod, tasarım ve dokümantasyon görevlerini bir kale savunması oyununa dönüştüren oyunlaştırılmış takım platformu.  
 **DOT407 Oyunlaştırma Uygulamaları** ve **DOT403 Web Programlama** derslerinin ortak final projesidir.
 
-> Ekip içi geliştirme notları için [HANDOFF.md](HANDOFF.md) dosyasına bakabilirsiniz.
-
 ## Projenin amacı ve hedef kullanıcısı
 
 ### Projenin amacı
 
 Proje Loncası, yazılım ve tasarım geliştirme süreçlerindeki klasik görev takibini (Kanban panosu), akran incelemesini (peer review) ve odak oturumlarını (Pomodoro) bir **lonca ve kale savunması** kurgusu içinde birleştirir.
 
-Takım üyeleri görev kartlarını kendi başlarına kapatamaz; bir kartın tamamlanabilmesi için teslimat bağlantısı eklenmesi ve kart sahibi dışındaki bir takım arkadaşının onayı gerekir. Tamamlanan her görev, inceleme ve odak oturumu üyeye **XP**, **seviye**, **seri (streak)** ve **rozet** kazandırırken aynı zamanda loncanın kalesine kaynak (taş, odun, harç) ekler. Bu yapı, tek taraflı puan kasmayı önleyerek ekip içi iş birliğini, kod/tasarım inceleme kültürünü ve düzenli çalışma alışkanlığını teşvik etmeyi amaçlar.
+Takım üyeleri görev kartlarını kendi başlarına kapatamaz; bir kartın tamamlanabilmesi için teslimat bağlantısı eklenmesi ve kart sahibi dışındaki bir takım arkadaşının onayı gerekir. Tamamlanan her görev, inceleme ve odak oturumu üyeye **XP**, **seviye**, **seri (streak)** ve **rozet** kazandırırken aynı zamanda loncanın kalesine taş ekler. Bu yapı, tek taraflı puan kasmayı önleyerek ekip içi iş birliğini, kod/tasarım inceleme kültürünü ve düzenli çalışma alışkanlığını teşvik etmeyi amaçlar.
 
 ### Hedef kullanıcı
 
@@ -48,10 +46,11 @@ Takım üyeleri görev kartlarını kendi başlarına kapatamaz; bir kartın tam
    ```
 
 4. **Ortam değişkenlerini ayarlayın:**  
-   Proje kök klasöründe `.env` dosyasını oluşturun ve `DATABASE_URL` bağlantı adresini ekleyin.
+   `.env.example` dosyasını `.env` adıyla kopyalayın. `DATABASE_URL` için 3. adımdaki terminalde yazan adresi, `AUTH_SECRET` için uzun ve rastgele bir metin girin.
 
    ```env
    DATABASE_URL="postgres://..."
+   AUTH_SECRET="uzun-rastgele-bir-metin"
    ```
 
 5. **Veritabanı şemasını uygulayın ve örnek verileri yükleyin:**
@@ -96,7 +95,7 @@ npm run build       # Üretim derlemesi
 
 ## Oyunlaştırma kuralları
 
-> Bu bölüm doldurulacaktır. Puan (XP), seviye, seri (streak), kale kaynakları ve rozet kurallarının tanımları `src/lib/rules.ts` dosyasındadır.
+> Bu bölüm doldurulacaktır. Puan (XP), seviye, seri (streak), kale seviyesi ve rozet kurallarının tanımları `src/lib/rules.ts` dosyasındadır.
 
 ## Ekran görüntüleri
 

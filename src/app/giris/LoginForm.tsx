@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { loginAction } from "../actions";
+import { loginAction } from "@/lib/actions/auth";
 import { FormField } from "@/components/FormField";
 
 export function LoginForm() {

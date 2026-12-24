@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Chakra_Petch, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Header } from "@/components/Header";
+import { NoticeProvider } from "@/components/Notices";
 import "./globals.css";
 
 const chakra = Chakra_Petch({
@@ -26,20 +28,30 @@ export const metadata: Metadata = {
     "Kod ve tasarım görevlerini bir kale savunması oyununa çeviren takım platformu.",
 };
 
-const THEME_INIT = `try{var t=localStorage.getItem("lonca-tema");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;}}catch(e){}`;
+// Kullanıcı açık temayı seçtiyse sayfa çizilmeden önce uygula (yoksa bir an koyu görünür)
+const THEME_SCRIPT = `if (localStorage.getItem("tema") === "acik") document.documentElement.classList.remove("dark");`;
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+// Tüm sayfaları saran ortak çerçeve: menü, içerik, altbilgi
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="tr"
       suppressHydrationWarning
-      className={`${chakra.variable} ${plex.variable} ${plexMono.variable} h-full`}
+      className={`${chakra.variable} ${plex.variable} ${plexMono.variable} dark h-full`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="min-h-full">
-        {children}
+        <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 sm:px-6">
+          <Header />
+          <main className="flex-1 py-6 sm:py-10">
+            <NoticeProvider>{children}</NoticeProvider>
+          </main>
+          <footer className="border-t border-line py-4">
+            <p className="eyebrow">DOT407 Oyunlaştırma · DOT403 Web Programlama</p>
+          </footer>
+        </div>
       </body>
     </html>
   );

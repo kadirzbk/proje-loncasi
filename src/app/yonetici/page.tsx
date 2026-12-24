@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { requireAdmin } from "@/lib/session";
 import { prisma } from "@/lib/db";
 
@@ -6,15 +5,7 @@ export const metadata = { title: "Yönetici · Proje Loncası" };
 
 // Yalnızca ADMIN rolü girebilir; kontrol sunucuda yapılır (requireAdmin).
 // Rozet ve görev ekleme/düzenleme 14. haftada bu sayfaya eklenecek.
-export default function YoneticiPage() {
-  return (
-    <Suspense fallback={<p className="eyebrow">Yükleniyor…</p>}>
-      <Yonetici />
-    </Suspense>
-  );
-}
-
-async function Yonetici() {
+export default async function YoneticiPage() {
   const admin = await requireAdmin();
   const [users, badges, challenges, guilds] = await Promise.all([
     prisma.user.count(),

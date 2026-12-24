@@ -1,8 +1,43 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(:not([data-theme="light"]), :not([data-theme="light"]) *));
+/* <html class="dark"> iken dark: önekli sınıflar çalışır */
+@custom-variant dark (&:where(.dark, .dark *));
 
+/* Açık tema renkleri. bg-ink, text-brass gibi sınıflar buradan gelir. */
 @theme {
+  --color-ink: #f3f5f7;
+  --color-ink-2: #ffffff;
+  --color-ink-3: #e7ecf0;
+  --color-line: #c7d2dc;
+  --color-paper: #111820;
+  --color-paper-dim: #445565;
+  --color-paper-faint: #607282;
+  --color-brass: #d94e07;
+  --color-ember: #c92a2a;
+  --color-moss: #0f8a58;
+  --color-ice: #1468b8;
+  --color-blood: #b81d33;
+}
+
+@theme inline {
+  --font-display: var(--font-chakra), system-ui, sans-serif;
+  --font-sans: var(--font-plex), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --color-brass-hover: #bd4204;
+  --color-on-brass: #ffffff;
+  --color-danger-bg: #fdecef;
+}
+
+/* Koyu tema: aynı adlar, farklı renkler */
+.dark {
+  color-scheme: dark;
+  --color-brass-hover: #ff8a47;
+  --color-on-brass: #0d1217;
+  --color-danger-bg: #2a1218;
   --color-ink: #0d1217;
   --color-ink-2: #131b22;
   --color-ink-3: #1b2630;
@@ -15,38 +50,6 @@
   --color-moss: #3ddc97;
   --color-ice: #4fb3ff;
   --color-blood: #e0334a;
-}
-
-@theme inline {
-  --font-display: var(--font-chakra), system-ui, sans-serif;
-  --font-sans: var(--font-plex), system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
-}
-
-:root {
-  color-scheme: dark;
-  --color-brass-hover: #ff8a47;
-  --color-on-brass: #0d1217;
-  --color-danger-bg: #2a1218;
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-  --color-ink: #f3f5f7;
-  --color-ink-2: #ffffff;
-  --color-ink-3: #e7ecf0;
-  --color-line: #c7d2dc;
-  --color-paper: #111820;
-  --color-paper-dim: #445565;
-  --color-paper-faint: #607282;
-  --color-brass: #d94e07;
-  --color-brass-hover: #bd4204;
-  --color-ember: #c92a2a;
-  --color-moss: #0f8a58;
-  --color-ice: #1468b8;
-  --color-blood: #b81d33;
-  --color-on-brass: #ffffff;
-  --color-danger-bg: #fdecef;
 }
 
 html {
@@ -89,9 +92,6 @@ body::before {
   font-style: normal;
   letter-spacing: 0;
 }
-.display em {
-  font-style: normal;
-}
 h1.display {
   text-transform: uppercase;
   letter-spacing: 0.01em;
@@ -120,10 +120,6 @@ h1.display {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--color-paper-faint);
-}
-
-.rule {
-  border-color: var(--color-line);
 }
 
 .btn {
@@ -190,17 +186,6 @@ select:focus-visible {
   color: var(--color-paper-faint);
 }
 
-@keyframes drift {
-  0% {
-    transform: translateX(-4%);
-  }
-  50% {
-    transform: translateX(4%);
-  }
-  100% {
-    transform: translateX(-4%);
-  }
-}
 @keyframes rise {
   from {
     opacity: 0;

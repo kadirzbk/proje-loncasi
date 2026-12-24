@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { registerAction } from "../actions";
+import { registerAction } from "@/lib/actions/auth";
 import { FormField } from "@/components/FormField";
 
 const CLASSES = [
